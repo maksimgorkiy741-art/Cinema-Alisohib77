@@ -4,118 +4,243 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alisohib Cinema AI</title>
+<title>CinemaUz — Онлайн-кинотеатр</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#090a10;color:white;
- font-family:Arial,sans-serif
+ margin:0;
+ background:#090a10;
+ color:white;
+ font-family:Arial,sans-serif;
 }
+
 header{
- background:#11131d;padding:20px;
- display:flex;justify-content:space-between;
- align-items:center;flex-wrap:wrap;gap:12px
+ background:#11131d;
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
 }
-.logo{font-size:23px;font-weight:bold;color:#ff3030}
-nav a{color:white;text-decoration:none;margin:8px}
+
+.logo{
+ font-size:25px;
+ font-weight:bold;
+ color:#ff3030;
+}
+
+nav a{
+ color:white;
+ text-decoration:none;
+ margin:8px;
+}
+
 .hero{
- padding:65px 20px;text-align:center;
- background:linear-gradient(120deg,#291016,#101525,#090a10)
+ padding:65px 15px;
+ text-align:center;
+ background:linear-gradient(120deg,#291016,#101525,#090a10);
 }
+
 .hero h1{font-size:36px}
+
 .hero p{color:#ccc}
+
 input{
- padding:15px;border:0;border-radius:10px;
- width:min(90%,450px);font-size:16px
+ padding:15px;
+ border:0;
+ border-radius:10px;
+ width:min(90%,450px);
+ font-size:16px;
 }
+
 button{
- padding:14px 20px;border:0;border-radius:9px;
- background:#ed2525;color:white;font-weight:bold;
- cursor:pointer
+ padding:15px 22px;
+ border:0;
+ border-radius:9px;
+ background:#ed2525;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ margin:5px;
 }
+
 main{padding:25px 16px}
-h2{margin-top:30px}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
- gap:15px
+
+#status{
+ text-align:center;
+ color:#ccc;
+ margin:25px 0;
 }
-.card{
- background:#171923;border-radius:12px;
- overflow:hidden;padding-bottom:12px
+
+.result{
+ max-width:850px;
+ margin:25px auto;
+ background:#171923;
+ border-radius:15px;
+ overflow:hidden;
+ padding:15px;
 }
-.card img{width:100%;height:190px;object-fit:cover}
-.card h3{font-size:15px;padding:0 10px}
-.card a{color:#ff5555;padding:0 10px;text-decoration:none}
-footer{text-align:center;padding:30px;color:#888}
+
+.result img{
+ display:block;
+ width:180px;
+ max-width:100%;
+ margin:10px auto;
+ border-radius:10px;
+}
+
+.result h2{text-align:center}
+
+.result video{
+ width:100%;
+ max-height:500px;
+ background:black;
+ border-radius:10px;
+}
+
+.result a{
+ color:#ff5555;
+ display:block;
+ text-align:center;
+ margin:15px;
+}
+
+footer{
+ text-align:center;
+ padding:30px;
+ color:#888;
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">🎬 ALISOHIB CINEMA AI</div>
+<div class="logo">🎬 CINEMAUZ 🇺🇿</div>
 <nav>
 <a href="#home">Главная</a>
-<a href="#movies">Фильмы</a>
-<a href="#cartoons">Мультики</a>
-<a href="#anime">Аниме</a>
+<a href="#home">Фильмы</a>
 </nav>
 </header>
 
 <section class="hero" id="home">
-<h1>Твой мир кино начинается здесь!</h1>
+<h1>Добро пожаловать в CinemaUz!</h1>
 <p>Фильмы • Мультфильмы • Аниме</p>
-<input id="search" placeholder="🔎 Найди фильм или мультик...">
-<button onclick="searchVideo()">Искать</button>
+
+<input
+ id="search"
+ placeholder="🔎 Название фильма или мультика..."
+>
+
+<button onclick="searchVideo()">Найти фильм</button>
 </section>
 
 <main>
-<h2>🔥 Популярные фильмы</h2>
-<div class="grid" id="movies">
-<div class="card">
-<img src="https://placehold.co/300x400/202030/ffffff?text=Movies">
-<h3>Фильмы</h3>
-<a href="https://www.youtube.com/results?search_query=фильмы+официально">Смотреть →</a>
-</div>
-<div class="card">
-<img src="https://placehold.co/300x400/202030/ffffff?text=Action">
-<h3>Боевики</h3>
-<a href="https://www.youtube.com/results?search_query=боевики+официально">Смотреть →</a>
-</div>
+<h2>🎬 Результат поиска</h2>
+
+<div id="status">
+Введи название фильма, чтобы начать поиск.
 </div>
 
-<h2>🐭 Мультфильмы</h2>
-<div class="grid" id="cartoons">
-<div class="card">
-<img src="https://placehold.co/300x400/202030/ffffff?text=Cartoons">
-<h3>Мультфильмы</h3>
-<a href="https://www.youtube.com/results?search_query=мультфильмы+официально">Смотреть →</a>
-</div>
-</div>
-
-<h2>🇯🇵 Аниме</h2>
-<div class="grid" id="anime">
-<div class="card">
-<img src="https://placehold.co/300x400/202030/ffffff?text=Anime">
-<h3>Аниме</h3>
-<a href="https://www.youtube.com/results?search_query=аниме+официально">Смотреть →</a>
-</div>
-</div>
+<div id="results"></div>
 </main>
 
 <footer>
-© 2026 ALISOHIB CINEMA AI
+© 2026 CINEMAUZ 🇺🇿
 </footer>
 
 <script>
-function searchVideo(){
- const q=document.getElementById('search').value.trim();
- if(!q){alert('Введи название фильма!');return;}
- window.open(
- 'https://www.youtube.com/results?search_query='+encodeURIComponent(q),
- '_blank'
- );
+async function searchVideo(){
+
+ const input = document.getElementById('search');
+ const q = input.value.trim();
+
+ const status = document.getElementById('status');
+ const results = document.getElementById('results');
+
+ if(!q){
+   status.textContent = 'Введи название фильма!';
+   return;
+ }
+
+ status.textContent = '🔎 Ищем фильм...';
+ results.innerHTML = '';
+
+ try{
+
+   const response = await fetch(
+     '/api/search?q=' + encodeURIComponent(q)
+   );
+
+   if(!response.ok){
+     throw new Error('Ошибка сервера');
+   }
+
+   const movies = await response.json();
+
+   if(!movies.length){
+     status.textContent =
+       '😔 Фильм не найден среди доступных видео с подходящей лицензией.';
+     return;
+   }
+
+   const movie = movies[0];
+
+   const card = document.createElement('div');
+   card.className = 'result';
+
+   const img = document.createElement('img');
+   img.src = movie.image;
+   img.alt = movie.title;
+
+   const title = document.createElement('h2');
+   title.textContent = movie.title +
+     (movie.year ? ' (' + movie.year + ')' : '');
+
+   const video = document.createElement('video');
+   video.controls = true;
+   video.preload = 'metadata';
+   video.playsInline = true;
+
+   const source = document.createElement('source');
+   source.src = movie.video;
+   source.type = 'video/mp4';
+
+   video.appendChild(source);
+
+   const link = document.createElement('a');
+   link.href = movie.link;
+   link.target = '_blank';
+   link.rel = 'noopener';
+   link.textContent = 'Источник и информация о фильме →';
+
+   card.appendChild(img);
+   card.appendChild(title);
+   card.appendChild(video);
+   card.appendChild(link);
+
+   results.appendChild(card);
+
+   status.textContent = '✅ Найден один подходящий результат';
+
+ }catch(error){
+
+   console.error(error);
+
+   status.textContent =
+     'Ошибка поиска. Попробуй ещё раз позже.';
+ }
 }
+
+document.getElementById('search')
+ .addEventListener('keydown', event => {
+   if(event.key === 'Enter') searchVideo();
+});
 </script>
+
 </body>
 </html>
-	
+
