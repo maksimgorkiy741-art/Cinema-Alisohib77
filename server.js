@@ -1,38 +1,29 @@
 
 const express = require('express');
-const app = express();
 
+const app = express();
 app.use(express.static('public'));
 
-function allowedLicense(meta) {
-  const license = meta.licenseurl || '';
-  const rights = meta.rights || '';
+const API_TOKEN = process.env.TMDB_TOKEN;
+const API = 'https://api.themoviedb.org/3';
 
-  return (
-    /creativecommons\.org\/licenses\/(by|by-sa)(\/|$)/i.test(license) ||
-    /creativecommons\.org\/publicdomain\/zero/i.test(license) ||
-    /creativecommons\.org\/publicdomain\/mark/i.test(license) ||
-    /public.?domain/i.test(rights)
-  );
-}
+async function tmdb(path) {
+  if (!API_TOKEN) {
+    throw new Error('TMDB_TOKEN не настроен');
+  }
 
-function chooseVideo(files) {
-  const formats = ['mp4', 'webm', 'ogv'];
+  const response = await fetch(API + path, {
+    headers: {
+      Authorization: `Bearer ${API_TOKEN}`,
+      accept: 'application/json'
+    }
+  });
 
-  return files
-    .filter(file => {
-      if (!file.name || file.private === 'true') return false;
+  if (!response.ok) {
+    throw new Error(`TMDB error: ${response.status}`);
+  }
 
-      const extension = file.name.split('.').pop().toLowerCase();
-
-      return formats.includes(extension);
-    })
-    .sort((a, b) => {
-      const extA = a.name.split('.').pop().toLowerCase();
-      const extB = b.name.split('.').pop().toLowerCase();
-
-      return formats.indexOf(extA) - formats.indexOf(extB);
-    })[0];
+  return response.json();
 }
 
 app.get('/api/search', async (req, res) => {
@@ -44,67 +35,92 @@ app.get('/api/search', async (req, res) => {
     }
 
     const params = new URLSearchParams({
-      q: `mediatype:movies AND "${q.replace(/"/g, '')}"`,
-      fl: 'identifier,title,year',
-      rows: '30',
-      output: 'json'
+      query: q,
+      language: 'ru-RU',
+      include_adult: 'false',
+      page: '1'
     });
 
-    const response = await fetch(
-      'https://archive.org/advancedsearch.php?' + params
-    );
+    const data = await tmdb('/search/multi?' + params);
+    const query = q.toLowerCase();
 
-    if (!response.ok) throw new Error('Archive search error');
+    const results = (data.results || [])
+      .filter(item =>
+        ['movie', 'tv'].includes(item.media_type) &&
+        (item.title || item.name)
+      )
+      .sort((a, b) => {
+        const titleA = (a.title || a.name).toLowerCase();
+        const titleB = (b.title || b.name).toLowerCase();
 
-    const data = await response.json();
-    const docs = data.response?.docs || [];
+        const exactA = titleA === query ? 1 : 0;
+        const exactB = titleB === query ? 1 : 0;
 
-    const normalize = text =>
-      String(text || '').toLowerCase()
-        .replace(/[^\p{L}\p{N}]/gu, '');
+        return exactB - exactA ||
+          (b.popularity || 0) - (a.popularity || 0);
+      })
+      .slice(0, 12)
+      .map(item => ({
+        id: item.id,
+        type: item.media_type,
+        title: item.title || item.name,
+        originalTitle:
+          item.original_title || item.original_name || '',
+        year: (
+          item.release_date || item.first_air_date || ''
+        ).slice(0, 4),
+        description:
+          item.overview || 'Описание пока отсутствует.',
+        rating: item.vote_average || 0,
+        poster: item.poster_path
+          ? 'https://image.tmdb.org/t/p/w500' + item.poster_path
+          : null,
+        backdrop: item.backdrop_path
+          ? 'https://image.tmdb.org/t/p/w1280' + item.backdrop_path
+          : null
+      }));
 
-    const sorted = docs.sort((a, b) => {
-      const exactA = normalize(a.title) === normalize(q) ? 1 : 0;
-      const exactB = normalize(b.title) === normalize(q) ? 1 : 0;
-      return exactB - exactA;
+    res.json(results);
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({
+      error: 'Ошибка поиска. Проверь TMDB_TOKEN.'
     });
+  }
+});
 
-    for (const item of sorted.slice(0, 15)) {
-      try {
-        const metaResponse = await fetch(
-          'https://archive.org/metadata/' +
-          encodeURIComponent(item.identifier)
-        );
+app.get('/api/watch/:type/:id', async (req, res) => {
+  try {
+    const { type, id } = req.params;
 
-        if (!metaResponse.ok) continue;
-
-        const meta = await metaResponse.json();
-
-        if (!allowedLicense(meta.metadata || {})) continue;
-
-        const video = chooseVideo(meta.files || []);
-
-        if (!video) continue;
-
-        return res.json([{
-          title: item.title,
-          year: item.year || '',
-          image:
-            `https://archive.org/services/img/${encodeURIComponent(item.identifier)}`,
-          video:
-            `https://archive.org/download/${encodeURIComponent(item.identifier)}/${video.name.split('/').map(encodeURIComponent).join('/')}`,
-          link:
-            `https://archive.org/details/${encodeURIComponent(item.identifier)}`
-        }]);
-      } catch (error) {
-        console.log(error.message);
-      }
+    if (!['movie', 'tv'].includes(type) ||
+        !/^\d+$/.test(id)) {
+      return res.status(400).json({
+        error: 'Неверный запрос'
+      });
     }
 
-    res.json([]);
+    const data = await tmdb(
+      `/${type}/${id}/watch/providers`
+    );
+
+    const country = data.results?.UZ ||
+                    data.results?.US;
+
+    res.json({
+      country: data.results?.UZ ? 'UZ' : 'US',
+      link: country?.link || null,
+      providers: [
+        ...(country?.flatrate || []),
+        ...(country?.rent || []),
+        ...(country?.buy || [])
+      ]
+    });
   } catch (error) {
-    console.log(error.message);
-    res.status(500).json({ error: 'Ошибка поиска' });
+    console.error(error.message);
+    res.status(500).json({
+      error: 'Не удалось получить источники просмотра'
+    });
   }
 });
 

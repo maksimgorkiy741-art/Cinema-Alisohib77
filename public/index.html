@@ -4,114 +4,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CinemaUz — Онлайн-кинотеатр</title>
+<title>CinemaUz — Фильмы и мультфильмы</title>
 
 <style>
 *{box-sizing:border-box}
-
 body{
- margin:0;
- background:#090a10;
- color:white;
- font-family:Arial,sans-serif;
+ margin:0;background:#090a10;color:white;
+ font-family:Arial,sans-serif
 }
-
 header{
- background:#11131d;
- padding:20px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- flex-wrap:wrap;
- gap:12px;
+ background:#11131d;padding:18px 5%;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:12px
 }
-
-.logo{
- font-size:25px;
- font-weight:bold;
- color:#ff3030;
-}
-
-nav a{
- color:white;
- text-decoration:none;
- margin:8px;
-}
-
+.logo{font-size:25px;font-weight:bold;color:#ff3030}
+nav a{color:white;text-decoration:none;margin:8px}
 .hero{
- padding:65px 15px;
- text-align:center;
- background:linear-gradient(120deg,#291016,#101525,#090a10);
+ padding:65px 15px;text-align:center;
+ background:linear-gradient(120deg,#291016,#101525,#090a10)
 }
-
-.hero h1{font-size:36px}
-
+.hero h1{font-size:35px}
 .hero p{color:#ccc}
-
+.search{
+ display:flex;justify-content:center;
+ gap:8px;flex-wrap:wrap
+}
 input{
- padding:15px;
- border:0;
- border-radius:10px;
- width:min(90%,450px);
- font-size:16px;
+ padding:15px;border:0;border-radius:10px;
+ width:min(90%,450px);font-size:16px
 }
-
 button{
- padding:15px 22px;
- border:0;
- border-radius:9px;
- background:#ed2525;
- color:white;
- font-weight:bold;
- cursor:pointer;
- margin:5px;
+ padding:14px 20px;border:0;border-radius:9px;
+ background:#ed2525;color:white;
+ font-weight:bold;cursor:pointer
 }
-
-main{padding:25px 16px}
-
-#status{
- text-align:center;
- color:#ccc;
- margin:25px 0;
+main{padding:20px 5%}
+#status{text-align:center;color:#ccc;padding:20px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+ gap:17px
 }
-
-.result{
- max-width:850px;
- margin:25px auto;
- background:#171923;
- border-radius:15px;
- overflow:hidden;
- padding:15px;
+.card{
+ background:#171923;border-radius:12px;
+ overflow:hidden;padding-bottom:12px;
+ cursor:pointer;transition:.2s
 }
-
-.result img{
- display:block;
- width:180px;
- max-width:100%;
- margin:10px auto;
- border-radius:10px;
+.card:hover{transform:translateY(-4px)}
+.card img{
+ width:100%;height:235px;object-fit:cover;
+ background:#252535
 }
-
-.result h2{text-align:center}
-
-.result video{
- width:100%;
- max-height:500px;
- background:black;
- border-radius:10px;
+.card h3{font-size:15px;padding:0 10px}
+.card p{
+ font-size:12px;color:#bbb;padding:0 10px
 }
-
-.result a{
- color:#ff5555;
- display:block;
- text-align:center;
- margin:15px;
+.rating{color:#ffd45a!important}
+.details{
+ display:none;background:#171923;
+ border-radius:15px;padding:18px;margin:20px 0
 }
-
-footer{
- text-align:center;
- padding:30px;
- color:#888;
+.details img{
+ width:130px;border-radius:10px;float:left;
+ margin:0 18px 12px 0
+}
+.details p{color:#ccc;line-height:1.5}
+.details button{margin:5px}
+.watch{clear:both;padding-top:15px}
+.watch a{color:#ff7777}
+footer{text-align:center;padding:30px;color:#888}
+@media(max-width:500px){
+ .hero h1{font-size:26px}
+ .details img{width:100px}
+ .card img{height:205px}
 }
 </style>
 </head>
@@ -122,123 +87,194 @@ footer{
 <div class="logo">🎬 CINEMAUZ 🇺🇿</div>
 <nav>
 <a href="#home">Главная</a>
-<a href="#home">Фильмы</a>
+<a href="#results">Каталог</a>
 </nav>
 </header>
 
 <section class="hero" id="home">
-<h1>Добро пожаловать в CinemaUz!</h1>
-<p>Фильмы • Мультфильмы • Аниме</p>
+<h1>Твой мир кино начинается здесь!</h1>
+<p>Фильмы • Мультфильмы • Аниме • Сериалы</p>
 
-<input
- id="search"
- placeholder="🔎 Название фильма или мультика..."
->
-
-<button onclick="searchVideo()">Найти фильм</button>
+<div class="search">
+<input id="search"
+ placeholder="🔎 Название фильма или мультика...">
+<button onclick="searchMovies()">Найти</button>
+</div>
 </section>
 
 <main>
-<h2>🎬 Результат поиска</h2>
+<h2>🍿 Результаты поиска</h2>
+<div id="status">Найди свой любимый фильм!</div>
+<div class="grid" id="results"></div>
 
-<div id="status">
-Введи название фильма, чтобы начать поиск.
+<div class="details" id="details">
+<div id="detailContent"></div>
+<div class="watch" id="watch"></div>
 </div>
-
-<div id="results"></div>
 </main>
 
 <footer>
 © 2026 CINEMAUZ 🇺🇿
+<p>Movie information provided by TMDB.</p>
 </footer>
 
 <script>
-async function searchVideo(){
+const statusBox = document.getElementById('status');
+const resultsBox = document.getElementById('results');
+const detailsBox = document.getElementById('details');
 
- const input = document.getElementById('search');
- const q = input.value.trim();
+async function searchMovies(){
+ const q = document.getElementById('search').value.trim();
 
- const status = document.getElementById('status');
- const results = document.getElementById('results');
+ resultsBox.innerHTML = '';
+ detailsBox.style.display = 'none';
 
  if(!q){
-   status.textContent = 'Введи название фильма!';
+   statusBox.textContent = 'Введи название фильма!';
    return;
  }
 
- status.textContent = '🔎 Ищем фильм...';
- results.innerHTML = '';
+ statusBox.textContent = '🔎 Ищем фильмы...';
 
  try{
-
    const response = await fetch(
      '/api/search?q=' + encodeURIComponent(q)
    );
 
-   if(!response.ok){
-     throw new Error('Ошибка сервера');
-   }
+   if(!response.ok) throw new Error('Ошибка сервера');
 
    const movies = await response.json();
 
    if(!movies.length){
-     status.textContent =
-       '😔 Фильм не найден среди доступных видео с подходящей лицензией.';
+     statusBox.textContent = 'Ничего не найдено.';
      return;
    }
 
-   const movie = movies[0];
+   statusBox.textContent =
+     'Найдено результатов: ' + movies.length;
 
-   const card = document.createElement('div');
-   card.className = 'result';
+   movies.forEach(movie => {
+     const card = document.createElement('div');
+     card.className = 'card';
 
-   const img = document.createElement('img');
-   img.src = movie.image;
-   img.alt = movie.title;
+     const img = document.createElement('img');
+     img.src = movie.poster ||
+       'https://placehold.co/300x450/202030/ffffff?text=No+Poster';
+     img.alt = movie.title;
+     img.loading = 'lazy';
 
-   const title = document.createElement('h2');
-   title.textContent = movie.title +
-     (movie.year ? ' (' + movie.year + ')' : '');
+     const title = document.createElement('h3');
+     title.textContent = movie.title;
 
-   const video = document.createElement('video');
-   video.controls = true;
-   video.preload = 'metadata';
-   video.playsInline = true;
+     const year = document.createElement('p');
+     year.textContent = movie.year || 'Год неизвестен';
 
-   const source = document.createElement('source');
-   source.src = movie.video;
-   source.type = 'video/mp4';
+     const rating = document.createElement('p');
+     rating.className = 'rating';
+     rating.textContent =
+       '⭐ ' + Number(movie.rating).toFixed(1);
 
-   video.appendChild(source);
+     card.append(img,title,year,rating);
+     card.onclick = () => showMovie(movie);
 
-   const link = document.createElement('a');
-   link.href = movie.link;
-   link.target = '_blank';
-   link.rel = 'noopener';
-   link.textContent = 'Источник и информация о фильме →';
-
-   card.appendChild(img);
-   card.appendChild(title);
-   card.appendChild(video);
-   card.appendChild(link);
-
-   results.appendChild(card);
-
-   status.textContent = '✅ Найден один подходящий результат';
+     resultsBox.appendChild(card);
+   });
 
  }catch(error){
-
    console.error(error);
-
-   status.textContent =
-     'Ошибка поиска. Попробуй ещё раз позже.';
+   statusBox.textContent =
+     'Ошибка поиска. Попробуй ещё раз.';
  }
 }
 
+async function showMovie(movie){
+ detailsBox.style.display = 'block';
+ document.getElementById('watch').innerHTML =
+   'Проверяем доступные источники просмотра...';
+
+ const content = document.getElementById('detailContent');
+ content.innerHTML = '';
+
+ const img = document.createElement('img');
+ img.src = movie.poster ||
+   'https://placehold.co/300x450/202030/ffffff?text=No+Poster';
+
+ const title = document.createElement('h2');
+ title.textContent = movie.title;
+
+ const original = document.createElement('p');
+ original.textContent = 'Оригинальное название: ' +
+   (movie.originalTitle || 'Не указано');
+
+ const year = document.createElement('p');
+ year.textContent = 'Год: ' + (movie.year || 'Неизвестен');
+
+ const rating = document.createElement('p');
+ rating.textContent =
+   '⭐ Рейтинг: ' + Number(movie.rating).toFixed(1);
+
+ const description = document.createElement('p');
+ description.textContent = movie.description;
+
+ content.append(img,title,original,year,rating,description);
+
+ const watch = document.getElementById('watch');
+
+ try{
+   const response = await fetch(
+     `/api/watch/${movie.type}/${movie.id}`
+   );
+
+   const data = await response.json();
+
+   watch.innerHTML = '';
+
+   const heading = document.createElement('h3');
+   heading.textContent = '📺 Где смотреть';
+
+   watch.appendChild(heading);
+
+   if(data.link){
+     const link = document.createElement('a');
+     link.href = data.link;
+     link.target = '_blank';
+     link.rel = 'noopener';
+     link.textContent =
+       'Проверить доступные сервисы просмотра →';
+     watch.appendChild(link);
+   }else{
+     watch.append(
+       document.createTextNode(
+         'Официальные варианты просмотра пока не найдены для региона.'
+       )
+     );
+   }
+
+   if(data.providers?.length){
+     const list = document.createElement('p');
+     list.textContent = 'Сервисы: ' +
+       [...new Map(
+         data.providers.map(p => [p.provider_id,p])
+       ).values()].map(p => p.provider_name).join(', ');
+
+     watch.appendChild(list);
+   }
+
+ }catch(error){
+   watch.textContent =
+     'Не удалось проверить источники просмотра.';
+ }
+
+ detailsBox.scrollIntoView({
+   behavior:'smooth',
+   block:'start'
+ });
+}
+
 document.getElementById('search')
- .addEventListener('keydown', event => {
-   if(event.key === 'Enter') searchVideo();
-});
+ .addEventListener('keydown', e => {
+   if(e.key === 'Enter') searchMovies();
+ });
 </script>
 
 </body>
