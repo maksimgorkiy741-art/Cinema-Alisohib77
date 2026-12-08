@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alisohib Cinema AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090a10;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#11131d;padding:20px;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:12px
+}
+.logo{font-size:23px;font-weight:bold;color:#ff3030}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{
+ padding:65px 20px;text-align:center;
+ background:linear-gradient(120deg,#291016,#101525,#090a10)
+}
+.hero h1{font-size:36px}
+.hero p{color:#ccc}
+input{
+ padding:15px;border:0;border-radius:10px;
+ width:min(90%,450px);font-size:16px
+}
+button{
+ padding:14px 20px;border:0;border-radius:9px;
+ background:#ed2525;color:white;font-weight:bold;
+ cursor:pointer
+}
+main{padding:25px 16px}
+h2{margin-top:30px}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:15px
+}
+.card{
+ background:#171923;border-radius:12px;
+ overflow:hidden;padding-bottom:12px
+}
+.card img{width:100%;height:190px;object-fit:cover}
+.card h3{font-size:15px;padding:0 10px}
+.card a{color:#ff5555;padding:0 10px;text-decoration:none}
+footer{text-align:center;padding:30px;color:#888}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🎬 ALISOHIB CINEMA AI</div>
+<nav>
+<a href="#home">Главная</a>
+<a href="#movies">Фильмы</a>
+<a href="#cartoons">Мультики</a>
+<a href="#anime">Аниме</a>
+</nav>
+</header>
+
+<section class="hero" id="home">
+<h1>Твой мир кино начинается здесь!</h1>
+<p>Фильмы • Мультфильмы • Аниме</p>
+<input id="search" placeholder="🔎 Найди фильм или мультик...">
+<button onclick="searchVideo()">Искать</button>
+</section>
+
+<main>
+<h2>🔥 Популярные фильмы</h2>
+<div class="grid" id="movies">
+<div class="card">
+<img src="https://placehold.co/300x400/202030/ffffff?text=Movies">
+<h3>Фильмы</h3>
+<a href="https://www.youtube.com/results?search_query=фильмы+официально">Смотреть →</a>
+</div>
+<div class="card">
+<img src="https://placehold.co/300x400/202030/ffffff?text=Action">
+<h3>Боевики</h3>
+<a href="https://www.youtube.com/results?search_query=боевики+официально">Смотреть →</a>
+</div>
+</div>
+
+<h2>🐭 Мультфильмы</h2>
+<div class="grid" id="cartoons">
+<div class="card">
+<img src="https://placehold.co/300x400/202030/ffffff?text=Cartoons">
+<h3>Мультфильмы</h3>
+<a href="https://www.youtube.com/results?search_query=мультфильмы+официально">Смотреть →</a>
+</div>
+</div>
+
+<h2>🇯🇵 Аниме</h2>
+<div class="grid" id="anime">
+<div class="card">
+<img src="https://placehold.co/300x400/202030/ffffff?text=Anime">
+<h3>Аниме</h3>
+<a href="https://www.youtube.com/results?search_query=аниме+официально">Смотреть →</a>
+</div>
+</div>
+</main>
+
+<footer>
+© 2026 ALISOHIB CINEMA AI
+</footer>
+
+<script>
+function searchVideo(){
+ const q=document.getElementById('search').value.trim();
+ if(!q){alert('Введи название фильма!');return;}
+ window.open(
+ 'https://www.youtube.com/results?search_query='+encodeURIComponent(q),
+ '_blank'
+ );
+}
+</script>
+</body>
+</html>
+	
